@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wingo Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#0b1220;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#fff;
+}
+
+/* HEADER */
+.header{
+  background:#020617;
+  padding:12px;
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+  letter-spacing:1px;
+  border-bottom:1px solid #1f2937;
+}
+
+/* MAIN */
+.app{
+  max-width:430px;
+  margin:auto;
+  padding:12px;
+}
+
+/* CARD */
+.card{
+  background:#020617;
+  border-radius:16px;
+  padding:15px;
+  margin-top:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);
+}
+
+/* TIMER + PERIOD */
+.toprow{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:14px;
+  opacity:.9;
+}
+
+.timer{
+  text-align:center;
+  font-size:42px;
+  margin:10px 0;
+}
+
+/* BALANCE */
+.balance{
+  text-align:center;
+  font-size:16px;
+  margin-bottom:10px;
+}
+
+/* COLOR BUTTONS */
+.colors{
+  display:flex;
+  gap:10px;
+}
+.colors button{
+  flex:1;
+  padding:14px 0;
+  border:none;
+  border-radius:12px;
+  color:#fff;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.red{background:#dc2626}
+.green{background:#16a34a}
+.violet{background:#7c3aed}
+
+/* BET AMOUNT */
+.betbox{
+  margin-top:12px;
+}
+.betbox input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  outline:none;
+  font-size:16px;
+  background:#111827;
+  color:#fff;
+}
+
+.quick{
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+}
+.quick button{
+  flex:1;
+  padding:8px;
+  border-radius:8px;
+  border:none;
+  background:#1f2937;
+  color:#fff;
+  cursor:pointer;
+}
+
+/* RESULT */
+.result{
+  text-align:center;
+  margin-top:12px;
+  min-height:24px;
+  font-size:17px;
+}
+
+/* HISTORY */
+.history{
+  margin-top:10px;
+  font-size:14px;
+}
+.history .row{
+  display:flex;
+  justify-content:space-between;
+  padding:6px 0;
+  border-bottom:1px solid #1f2937;
+  opacity:.85;
+}
+.win{color:#22c55e}
+.lose{color:#ef4444}
+
+/* FOOTER TABS (FAKE) */
+.footer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#020617;
+  display:flex;
+  border-top:1px solid #1f2937;
+}
+.footer div{
+  flex:1;
+  text-align:center;
+  padding:10px 0;
+  font-size:12px;
+  opacity:.6;
+}
+.footer .active{
+  opacity:1;
+  color:#38bdf8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">WINGO</div>
+
+<div class="app">
+
+  <div class="card">
+    <div class="toprow">
+      <div>Period: <span id="period">2026010601</span></div>
+      <div>Demo</div>
+    </div>
+
+    <div class="timer" id="timer">30</div>
+
+    <div class="balance">
+      Balance: <b><span id="balance">1000</span></b> Coins
+    </div>
+
+    <div class="colors">
+      <button class="red" onclick="selectColor('RED')">RED</button>
+      <button class="green" onclick="selectColor('GREEN')">GREEN</button>
+      <button class="violet" onclick="selectColor('VIOLET')">VIOLET</button>
+    </div>
+
+    <div class="betbox">
+      <input type="number" id="betAmount" placeholder="Enter Bet Amount" value="100">
+      <div class="quick">
+        <button onclick="setAmt(100)">100</button>
+        <button onclick="setAmt(500)">500</button>
+        <button onclick="setAmt(1000)">1000</button>
+      </div>
+    </div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="card history">
+    <b>History</b>
+    <div id="history"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="active">Wingo</div>
+  <div>Record</div>
+  <div>Wallet</div>
+  <div>Profile</div>
+</div>
+
+<script>
+let balance = 1000;
+let selectedColor = "";
+let time = 30;
+let period = 2026010601;
+
+function setAmt(v){
+  document.getElementById("betAmount").value = v;
+}
+
+function selectColor(c){
+  selectedColor = c;
+  document.getElementById("result").innerText =
+    "Selected: " + c;
+}
+
+setInterval(()=>{
+  time--;
+  document.getElementById("timer").innerText = time;
+
+  if(time === 0){
+    playResult();
+    time = 30;
+    period++;
+    document.getElementById("period").innerText = period;
+  }
+},1000);
+
+function playResult(){
+  let amt = parseInt(document.getElementById("betAmount").value);
+  if(!selectedColor || amt<=0){
+    document.getElementById("result").innerText = "No Bet Placed";
+    return;
+  }
+
+  let colors = ["RED","GREEN","VIOLET"];
+  let win = colors[Math.floor(Math.random()*3)];
+
+  let resText, cls;
+  if(selectedColor === win){
+    balance += amt;
+    resText = "WIN " + win;
+    cls = "win";
+  }else{
+    balance -= amt;
+    resText = "LOSE " + win;
+    cls = "lose";
+  }
+
+  document.getElementById("balance").innerText = balance;
+  document.getElementById("result").innerHTML =
+    `<span class="${cls}">${resText}</span>`;
+
+  let row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `<span>${period}</span><span class="${cls}">${win}</span>`;
+  document.getElementById("history").prepend(row);
+
+  selectedColor = "";
+}
+</script>
+
+</body>
+</html>
